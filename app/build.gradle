@@ -1,0 +1,96 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+// 若提供 signing.properties 则 debug/release 共用同一签名；否则回退 AGP 默认 debug 签名。
+def signingPropertiesFile = rootProject.file(
+        System.getenv('ANDROID_SIGNING_PROPERTIES') ?: 'signing.properties')
+def signingProperties = new Properties()
+def hasSigning = signingPropertiesFile.isFile()
+if (hasSigning) {
+    signingPropertiesFile.withInputStream { signingProperties.load(it) }
+}
+def signingReady = hasSigning &&
+        ['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].every { key ->
+            signingProperties.getProperty(key)?.trim()
+        }
+def signingStoreFile = null
+if (signingReady) {
+    signingStoreFile = new File(signingProperties.getProperty('storeFile'))
+    if (!signingStoreFile.isAbsolute()) {
+        signingStoreFile = new File(signingPropertiesFile.parentFile, signingProperties.getProperty('storeFile'))
+    }
+    if (!signingStoreFile.isFile()) {
+        throw new GradleException('Configured signing keystore does not exist: ' + signingStoreFile)
+    }
+}
+
+android {
+    namespace 'io.github.haperwu.appstartconfirm'
+    // libxposed api/service 102.0.0 要求 compileSdk >= 37；
+    // Miuix 0.9.5-rc01 要求 minCompileSdk=37 且 minCompileMinorSdk=2。
+    compileSdk 37
+    compileSdkMinor 2
+
+    defaultConfig {
+        applicationId 'io.github.haperwu.appstartconfirm'
+        minSdk 26
+        targetSdk 37
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        if (signingReady) {
+            stable {
+                storeFile signingStoreFile
+                storePassword signingProperties.getProperty('storePassword')
+                keyAlias signingProperties.getProperty('keyAlias')
+                keyPassword signingProperties.getProperty('keyPassword')
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            if (signingReady) {
+                signingConfig signingConfigs.stable
+            }
+        }
+        release {
+            if (signingReady) {
+                signingConfig signingConfigs.stable
+            } else {
+                signingConfig signingConfigs.getByName('debug')
+            }
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+        compose true
+    }
+}
+
+dependencies {
+    // libxposed API 102（api/annotation 运行期由框架注入，compileOnly）
+    compileOnly 'io.github.libxposed:api:102.0.0'
+    compileOnly 'io.github.libxposed:annotation:1.0.0'
+    implementation 'io.github.libxposed:service:102.0.0'
+
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.activity:activity-compose:1.13.0'
+
+    // Miuix 0.9.5-rc01（Compose Multiplatform 1.13.0-rc01 / Kotlin 2.4.21）
+    implementation 'top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-rc01'
+    implementation 'top.yukonga.miuix.kmp:miuix-preference-android:0.9.5-rc01'
+    implementation 'top.yukonga.miuix.kmp:miuix-icons-android:0.9.5-rc01'
+}

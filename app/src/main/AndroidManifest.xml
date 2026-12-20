@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <queries>
+        <!-- 配置读取通道 -->
+        <provider android:authorities="io.github.haperwu.appstartconfirm.settings" />
+        <!-- 列出所有带桌面图标的应用，不需要 QUERY_ALL_PACKAGES -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".AppStartConfirmApplication"
+        android:allowBackup="false"
+        android:directBootAware="true"
+        android:enableOnBackInvokedCallback="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppStartConfirm">
+
+        <!-- LSPosed 模块识别标记（Xposed API 102，即 LSPosed 2.x / libxposed） -->
+        <meta-data
+            android:name="xposedmodule"
+            android:value="true" />
+        <meta-data
+            android:name="xposeddescription"
+            android:value="@string/app_name" />
+        <meta-data
+            android:name="xposedminversion"
+            android:value="102" />
+        <meta-data
+            android:name="xposedscope"
+            android:resource="@array/module_scope" />
+
+        <activity
+            android:name=".ui.ConfigActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTop">
+            <!-- LSPosed 模块设置入口 -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="de.robv.android.xposed.category.MODULE_SETTINGS" />
+            </intent-filter>
+        </activity>
+
+        <activity-alias
+            android:name=".ui.ConfigActivityLauncher"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:targetActivity=".ui.ConfigActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- 配置/历史记录读取通道：Hook 进程通过该 Provider 读取规则并写入历史 -->
+        <provider
+            android:name=".config.SettingsProvider"
+            android:authorities="io.github.haperwu.appstartconfirm.settings"
+            android:directBootAware="true"
+            android:exported="true" />
+
+        <!-- 历史记录兜底通道：Hook 进程 recordFromHook 的 ContentResolver.call 失败后
+             显式 setPackage 到本应用的广播，由静态 Receiver 接收并校验字段后追加历史 -->
+        <receiver
+            android:name=".config.HistoryReceiver"
+            android:directBootAware="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="io.github.haperwu.appstartconfirm.ACTION_JUMP_HISTORY" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

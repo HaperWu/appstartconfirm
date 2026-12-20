@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LSPosed 模块作用域：Tier1 在系统服务进程内 hook（android），
+         Tier2 在 securitypermission 确认弹窗应用内 hook。
+         两者均在系统/系统应用进程中生效，需声明为推荐作用域。 -->
+    <string-array name="module_scope">
+        <item>android</item>
+        <item>com.oplus.securitypermission</item>
+        <item>com.android.systemui</item>
+    </string-array>
+</resources>
