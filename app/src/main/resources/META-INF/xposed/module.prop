@@ -1,7 +1,7 @@
 id=io.github.haperwu.appstartconfirm
 name=跳转管理
-version=1.0.2
-versionCode=3
+version=1.0.3
+versionCode=4
 author=haperwu
 description=ColorOS 应用跳转确认接管模块：按来源应用→目标应用规则自动允许/拒绝，未命中保留系统原生确认弹窗，支持跳转历史记录与规则导入/导出
 minApiVersion=102
