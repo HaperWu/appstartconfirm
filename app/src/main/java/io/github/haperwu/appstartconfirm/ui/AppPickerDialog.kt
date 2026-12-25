@@ -1,6 +1,5 @@
 package io.github.haperwu.appstartconfirm.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -19,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.clickable
 import io.github.haperwu.appstartconfirm.core.AppInfo
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextField
@@ -29,6 +29,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
  * 应用选择器：搜索 + 应用列表，含「*（任意应用）」通配项。
  *
  * 常驻组合（由父级持有 `show` 状态），弹窗本身挂在 Scaffold 的 popup host 下。
+ * 列表来源为 [AppList] 的全部已安装应用，副标题会标注「无桌面入口 / 系统应用」。
  */
 @Composable
 fun AppPickerDialog(
@@ -67,6 +68,7 @@ fun AppPickerDialog(
     OverlayDialog(
         show = show,
         title = "选择应用",
+        summary = "共 ${apps.size} 个应用",
         onDismissRequest = onDismiss
     ) {
         Column(Modifier.fillMaxWidth()) {
@@ -87,7 +89,7 @@ fun AppPickerDialog(
                     item(key = "__wildcard__") {
                         PickerRow(
                             label = "*（任意应用）",
-                            packageName = "*",
+                            subtitle = "*",
                             onPick = onPick
                         )
                     }
@@ -103,10 +105,16 @@ fun AppPickerDialog(
                     }
                 }
                 items(filtered, key = { it.packageName }) { app ->
+                    val tags = buildList {
+                        if (!app.hasLauncher) add("无桌面入口")
+                        if (app.isSystem) add("系统应用")
+                    }
                     PickerRow(
                         label = app.label,
-                        packageName = app.packageName,
-                        onPick = onPick
+                        subtitle = if (tags.isEmpty()) app.packageName
+                        else "${app.packageName} · ${tags.joinToString(" · ")}",
+                        onPick = onPick,
+                        packageName = app.packageName
                     )
                 }
             }
@@ -117,8 +125,9 @@ fun AppPickerDialog(
 @Composable
 private fun PickerRow(
     label: String,
-    packageName: String,
-    onPick: (String) -> Unit
+    subtitle: String,
+    onPick: (String) -> Unit,
+    packageName: String = "*"
 ) {
     Column(
         Modifier
@@ -128,7 +137,7 @@ private fun PickerRow(
     ) {
         Text(text = label, style = MiuixTheme.textStyles.main)
         Text(
-            text = packageName,
+            text = subtitle,
             style = MiuixTheme.textStyles.body2,
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
         )

@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- 枚举全部已安装应用（含无桌面入口的系统/后台应用），供规则来源/目标选择 -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- ColorOS 私有权限：未授予时 getInstalledApplications 被裁剪为仅返回自身 -->
+    <uses-permission android:name="com.android.permission.GET_INSTALLED_APPS" />
+
     <queries>
         <!-- 配置读取通道 -->
         <provider android:authorities="io.github.haperwu.appstartconfirm.settings" />

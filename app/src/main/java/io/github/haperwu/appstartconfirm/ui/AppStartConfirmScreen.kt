@@ -54,7 +54,9 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 fun AppStartConfirmScreen(
     apps: List<AppInfo>,
+    needsAppListPermission: Boolean = false,
     refreshKey: Int = 0,
+    onRequestAppListPermission: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -233,6 +235,19 @@ fun AppStartConfirmScreen(
         }
 
         SmallTitle("跳转规则")
+        if (needsAppListPermission) {
+            Card(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                ArrowPreference(
+                    title = "开启“读取应用列表”权限",
+                    summary = "ColorOS 需要该权限才能列出全部已安装应用；点击前往系统设置开启后返回刷新",
+                    onClick = onRequestAppListPermission
+                )
+            }
+        }
         Card(
             Modifier
                 .fillMaxWidth()

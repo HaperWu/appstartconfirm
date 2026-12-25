@@ -174,7 +174,16 @@ app/src/main/resources/META-INF/xposed/
 
 ---
 
-## 8. 已知限制
+## 8. ColorOS 读取应用列表权限
+
+- ColorOS 通过私有运行时权限 `com.android.permission.GET_INSTALLED_APPS` 控制 `getInstalledApplications()` 的返回范围；未授予时系统只会返回应用自身，表现为选择器“应用读取不全”。
+- 模块在 `AndroidManifest.xml` 中声明该权限，规则页未授权时会显示“开启‘读取应用列表’权限”卡片：
+  - 首次自动申请系统授权弹窗；
+  - 已被永久拒绝时点击卡片直接跳转到应用详情页，再进入「权限管理 → 读取应用列表」手动允许；
+  - 授权后返回应用，选择器会列出全部已安装应用（本机实测 450 个）。
+- 仅影响规则选择器的应用枚举；Hook 与拦截逻辑不依赖该权限。
+
+## 9. 已知限制
 
 - Tier1 目标类和签名绑定 ColorOS 16.x（`OplusAppStartConfirmManager#checkStartActivityForConfirm`）；系统版本差异导致找不到方法时，日志会记录并跳过该 Hook，不崩溃也不改变系统行为。
 - 来源包名优先取系统传入的 caller 包名，其次从 `ActivityRecord`、来源 `Intent` 和调用 UID 反射兜底；极少数系统内部跳转可能解析不到来源，此时保留原生弹窗。
@@ -184,7 +193,7 @@ app/src/main/resources/META-INF/xposed/
 
 ---
 
-## 9. 隐私
+## 10. 隐私
 
 - 模块不申请网络权限，不上传任何数据。
 - 规则、开关与跳转历史全部仅保存在本机模块数据目录中。
@@ -192,7 +201,7 @@ app/src/main/resources/META-INF/xposed/
 
 ---
 
-## 10. 参考与致谢
+## 11. 参考与致谢
 
 - [LuckyTool-Reborn](https://github.com/Zechariah0825/LuckyTool-Reborn)：ColorOS 系统 Hook 与模块工程结构参考
 - [OShin](https://github.com/suqi8/OShin)：libxposed API 102 模块写法参考

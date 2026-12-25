@@ -25,16 +25,19 @@ object AppConfig {
     const val KEY_ENABLED = "enabled"        // Boolean，默认 true
     const val KEY_RULES = "rules"            // String（JSON 数组），默认空数组
     const val KEY_VERBOSE_LOG = "verbose_log" // Boolean，默认 false
+    const val KEY_APPLIST_PERM_ASKED = "applist_perm_asked" // Boolean，是否已自动请求过 ColorOS 读取应用列表权限
 
     const val DEFAULT_ENABLED = true
     const val DEFAULT_RULES = "[]"
     const val DEFAULT_VERBOSE_LOG = false
+    const val DEFAULT_APPLIST_PERM_ASKED = false
 
     /** 全部配置项默认值（同时用于按声明类型解析 Provider / 广播里的值）。 */
     val DEFAULTS: Map<String, Any> = mapOf(
         KEY_ENABLED to DEFAULT_ENABLED,
         KEY_RULES to DEFAULT_RULES,
-        KEY_VERBOSE_LOG to DEFAULT_VERBOSE_LOG
+        KEY_VERBOSE_LOG to DEFAULT_VERBOSE_LOG,
+        KEY_APPLIST_PERM_ASKED to DEFAULT_APPLIST_PERM_ASKED
     )
 
     val ALL_KEYS: List<String> = DEFAULTS.keys.toList()
