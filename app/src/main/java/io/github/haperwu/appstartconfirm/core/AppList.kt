@@ -102,7 +102,10 @@ object AppList {
     private fun launcherApps(pm: PackageManager, launcherPackages: Set<String>): List<AppInfo> {
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         val resolved = try {
-            pm.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+            // 不能用 MATCH_DEFAULT_ONLY：ColorOS 上大量桌面入口（如音乐）的
+            // MAIN/LAUNCHER filter 没有声明 CATEGORY_DEFAULT，带上该 flag 会被
+            // 过滤掉，导致有桌面图标的应用被误标为「无桌面入口」。
+            pm.queryIntentActivities(intent, 0)
         } catch (t: Throwable) {
             AppLog.w("query launchable activities failed", t)
             return emptyList()
@@ -131,7 +134,7 @@ object AppList {
     private fun launcherPackages(pm: PackageManager): Set<String> {
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         return try {
-            pm.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+            pm.queryIntentActivities(intent, 0)
                 .mapNotNull { it.activityInfo?.packageName }
                 .toHashSet()
         } catch (t: Throwable) {
