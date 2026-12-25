@@ -26,18 +26,27 @@ object AppConfig {
     const val KEY_RULES = "rules"            // String（JSON 数组），默认空数组
     const val KEY_VERBOSE_LOG = "verbose_log" // Boolean，默认 false
     const val KEY_APPLIST_PERM_ASKED = "applist_perm_asked" // Boolean，是否已自动请求过 ColorOS 读取应用列表权限
+    const val KEY_THEME_MODE = "theme_mode"  // String，system / light / dark
+    const val KEY_ACCENT_COLOR = "accent_color" // String，空串表示 Miuix 默认；否则 "#RRGGBB"
+    const val KEY_HIDE_LAUNCHER = "hide_launcher" // Boolean，隐藏桌面图标（仍可从 LSPosed 模块入口打开）
 
     const val DEFAULT_ENABLED = true
     const val DEFAULT_RULES = "[]"
     const val DEFAULT_VERBOSE_LOG = false
     const val DEFAULT_APPLIST_PERM_ASKED = false
+    const val DEFAULT_THEME_MODE = "system"
+    const val DEFAULT_ACCENT_COLOR = ""
+    const val DEFAULT_HIDE_LAUNCHER = false
 
     /** 全部配置项默认值（同时用于按声明类型解析 Provider / 广播里的值）。 */
     val DEFAULTS: Map<String, Any> = mapOf(
         KEY_ENABLED to DEFAULT_ENABLED,
         KEY_RULES to DEFAULT_RULES,
         KEY_VERBOSE_LOG to DEFAULT_VERBOSE_LOG,
-        KEY_APPLIST_PERM_ASKED to DEFAULT_APPLIST_PERM_ASKED
+        KEY_APPLIST_PERM_ASKED to DEFAULT_APPLIST_PERM_ASKED,
+        KEY_THEME_MODE to DEFAULT_THEME_MODE,
+        KEY_ACCENT_COLOR to DEFAULT_ACCENT_COLOR,
+        KEY_HIDE_LAUNCHER to DEFAULT_HIDE_LAUNCHER
     )
 
     val ALL_KEYS: List<String> = DEFAULTS.keys.toList()

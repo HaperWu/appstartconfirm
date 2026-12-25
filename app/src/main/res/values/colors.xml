@@ -2,5 +2,5 @@
 <resources>
     <color name="asc_background">#FFF7F9FC</color>
     <color name="asc_background_dark">#FF101216</color>
-    <color name="ic_launcher_background">#FF1C3F72</color>
+    <color name="ic_launcher_background">#FF007AFF</color>
 </resources>

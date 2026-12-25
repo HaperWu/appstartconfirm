@@ -32,13 +32,16 @@ import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.TabRow
 
 /**
- * 应用根：SmallTopAppBar + 「规则 / 历史」两个页签。
+ * 应用根：SmallTopAppBar + 「规则 / 历史 / 外观」三个页签。
  *
  * @param refreshKey 由 Activity 在 `onResume` 递增，用来驱动规则页/历史页从 prefs 重读，
  *                   避免依赖未在编译 classpath 中的 lifecycle-runtime-compose。
  */
 @Composable
-fun AppStartConfirmApp(refreshKey: Int = 0) {
+fun AppStartConfirmApp(
+    refreshKey: Int = 0,
+    onAppearanceChanged: () -> Unit = {}
+) {
     val context = LocalContext.current
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
@@ -112,7 +115,7 @@ fun AppStartConfirmApp(refreshKey: Int = 0) {
                 .padding(innerPadding)
         ) {
             TabRow(
-                tabs = listOf("规则", "历史"),
+                tabs = listOf("规则", "历史", "外观"),
                 selectedTabIndex = selectedTab,
                 onTabSelected = { selectedTab = it },
                 modifier = Modifier
@@ -129,9 +132,16 @@ fun AppStartConfirmApp(refreshKey: Int = 0) {
                         .fillMaxWidth()
                         .weight(1f)
                 )
-                else -> HistoryScreen(
+                1 -> HistoryScreen(
                     apps = apps,
                     refreshKey = refreshKey,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                )
+                else -> AppearanceScreen(
+                    refreshKey = refreshKey,
+                    onAppearanceChanged = onAppearanceChanged,
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)

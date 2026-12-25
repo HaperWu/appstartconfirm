@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.haperwu.appstartconfirm.core.AppConfig
 import io.github.haperwu.appstartconfirm.core.AppInfo
+import io.github.haperwu.appstartconfirm.core.AppLauncher
 import io.github.haperwu.appstartconfirm.core.JumpAction
 import io.github.haperwu.appstartconfirm.core.JumpRule
 import io.github.haperwu.appstartconfirm.core.RemoteSettings
@@ -63,6 +64,7 @@ fun AppStartConfirmScreen(
 
     var enabled by remember { mutableStateOf(AppConfig.DEFAULT_ENABLED) }
     var verbose by remember { mutableStateOf(AppConfig.DEFAULT_VERBOSE_LOG) }
+    var hideLauncher by remember { mutableStateOf(AppConfig.DEFAULT_HIDE_LAUNCHER) }
     val rules = remember { mutableStateListOf<JumpRule>() }
 
     // 从 prefs 重新读取全部配置（首次组合、onResume、规则被外部改动后）。
@@ -70,6 +72,7 @@ fun AppStartConfirmScreen(
         val prefs = AppConfig.prefs(context)
         enabled = AppConfig.readBool(prefs, AppConfig.KEY_ENABLED, AppConfig.DEFAULT_ENABLED)
         verbose = AppConfig.readBool(prefs, AppConfig.KEY_VERBOSE_LOG, AppConfig.DEFAULT_VERBOSE_LOG)
+        hideLauncher = AppLauncher.isHidden(context)
         val stored = RuleMatcher.parse(
             AppConfig.readString(prefs, AppConfig.KEY_RULES, AppConfig.DEFAULT_RULES)
         )
@@ -218,6 +221,26 @@ fun AppStartConfirmScreen(
                     },
                     title = "详细日志",
                     summary = "输出框架 Hook 与规则匹配的详细日志"
+                )
+                SwitchPreference(
+                    checked = hideLauncher,
+                    onCheckedChange = { checked ->
+                        hideLauncher = checked
+                        val ok = AppLauncher.setHidden(context, checked)
+                        if (!ok) {
+                            hideLauncher = AppLauncher.isHidden(context)
+                            Toast.makeText(context, "桌面图标设置失败", Toast.LENGTH_SHORT).show()
+                        } else {
+                            persistFlags()
+                            Toast.makeText(
+                                context,
+                                if (checked) "已隐藏桌面图标，可从 LSPosed 管理器打开模块" else "已显示桌面图标",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    },
+                    title = "隐藏桌面图标",
+                    summary = "隐藏后桌面与抽屉不再显示图标；仍可从 LSPosed 模块入口打开"
                 )
                 HorizontalDivider()
                 ArrowPreference(
