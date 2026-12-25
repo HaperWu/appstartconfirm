@@ -51,7 +51,7 @@
 
 1. 从 [Releases](https://github.com/HaperWu/appstartconfirm/releases) 下载 `appstartconfirm-<版本>-release.apk` 并安装：
    ```bash
-   adb install -r appstartconfirm-1.0.1-release.apk
+   adb install -r appstartconfirm-<版本>-release.apk
    ```
 2. 打开 LSPosed 管理器 → 模块 → 启用 **跳转管理**，确认作用域包含 **系统框架** 与 **com.oplus.securitypermission**。
 3. 重启作用域进程或直接重启手机：
