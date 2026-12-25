@@ -1,6 +1,7 @@
 package io.github.haperwu.appstartconfirm.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -16,10 +17,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
 import io.github.haperwu.appstartconfirm.core.AppInfo
+import top.yukonga.miuix.kmp.basic.Switch
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
@@ -40,12 +43,15 @@ fun AppPickerDialog(
 ) {
     val state = rememberTextFieldState()
     var query by remember { mutableStateOf("") }
+    // 是否在列表中展示系统应用；默认隐藏，点击“显示系统应用”后展开。
+    var showSystem by remember { mutableStateOf(false) }
 
-    // 每次打开时清空搜索词，避免上次的过滤条件残留。
+    // 每次打开时清空搜索词并恢复为仅展示用户应用，避免上次的过滤条件残留。
     LaunchedEffect(show) {
         if (show) {
             state.setTextAndPlaceCursorAtEnd("")
             query = ""
+            showSystem = false
         }
     }
 
@@ -57,10 +63,13 @@ fun AppPickerDialog(
         val q = query.trim()
         q.isEmpty() || "任意应用".contains(q, ignoreCase = true) || "*".contains(q)
     }
-    val filtered = remember(query, apps) {
+    val visibleApps = remember(apps, showSystem) {
+        if (showSystem) apps else apps.filter { !it.isSystem }
+    }
+    val filtered = remember(query, visibleApps) {
         val q = query.trim()
-        if (q.isEmpty()) apps
-        else apps.filter {
+        if (q.isEmpty()) visibleApps
+        else visibleApps.filter {
             it.label.contains(q, ignoreCase = true) || it.packageName.contains(q, ignoreCase = true)
         }
     }
@@ -68,7 +77,8 @@ fun AppPickerDialog(
     OverlayDialog(
         show = show,
         title = "选择应用",
-        summary = "共 ${apps.size} 个应用",
+        summary = if (showSystem) "共 ${visibleApps.size} 个应用"
+        else "共 ${visibleApps.size} 个应用（已隐藏系统应用）",
         onDismissRequest = onDismiss
     ) {
         Column(Modifier.fillMaxWidth()) {
@@ -79,6 +89,24 @@ fun AppPickerDialog(
                 useLabelAsPlaceholder = true,
                 lineLimits = TextFieldLineLimits.SingleLine
             )
+
+            // 显示/隐藏系统应用开关
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "显示系统应用",
+                    modifier = Modifier.weight(1f),
+                    style = MiuixTheme.textStyles.main
+                )
+                Switch(
+                    checked = showSystem,
+                    onCheckedChange = { showSystem = it }
+                )
+            }
 
             LazyColumn(
                 Modifier
@@ -97,7 +125,8 @@ fun AppPickerDialog(
                 if (filtered.isEmpty() && !wildcardVisible) {
                     item(key = "__empty__") {
                         Text(
-                            text = "未找到匹配的应用",
+                            text = if (showSystem) "未找到匹配的应用"
+                            else "未找到匹配的应用（系统应用已隐藏，可开启“显示系统应用”）",
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
                             style = MiuixTheme.textStyles.body2,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
