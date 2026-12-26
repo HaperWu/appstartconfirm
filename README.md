@@ -21,7 +21,9 @@
 | 导入 / 导出 | 规则以 JSON 文件导出、导入（导入时按规则 ID 合并，同 ID 覆盖旧规则） |
 | 跳转历史 | 记录每次被接管的跳转（时间、来源、目标、动作、命中通道），最多保存 300 条，支持一键清空 |
 | 总开关 / 日志 | 可随时关闭接管；可选输出详细日志便于排查 |
-| Miuix 界面 | Compose 配置页基于 Miuix，配色跟随系统深色 / 浅色 |
+| 外观设置 | 「外观」页可切换主题模式（跟随系统 / 浅色 / 深色）与强调色（预设色或自定义 `#RRGGBB`），即时生效并持久化 |
+| 隐藏桌面图标 | 「通用」页可隐藏桌面与抽屉图标；隐藏后仍可从 LSPosed 管理器模块入口或带 `de.robv.android.xposed.category.MODULE_SETTINGS` 的入口打开，应用启动时自动校正组件状态 |
+| Miuix 界面 | Compose 配置页基于 Miuix，默认跟随系统深色 / 浅色 |
 
 ### 规则匹配优先级
 
@@ -165,7 +167,7 @@ app/src/main/java/io/github/haperwu/appstartconfirm/
 ├── core/                           配置、规则匹配、历史存储、远端配置与客户端
 ├── entry/                          libxposed 模块入口（生命周期与 Hook 安装）
 ├── hook/                           Tier1 系统 Hook、Tier2 弹窗回退、Hook 封装
-└── ui/                             Miuix Compose 配置界面（规则 / 历史）
+└── ui/                             Miuix Compose 配置界面（规则 / 历史 / 外观）
 app/src/main/resources/META-INF/xposed/
 ├── java_init.list                  模块入口类
 ├── module.prop                     模块元信息（API 102）
